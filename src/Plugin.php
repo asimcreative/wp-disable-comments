@@ -7,6 +7,8 @@
 
 namespace AsimSaleem\DisableComments;
 
+use AsimSaleem\DisableComments\Admin\AdminCleanup;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -40,6 +42,7 @@ final class Plugin {
 		( new Rest( $policy ) )->register();
 		( new Pingbacks( $policy ) )->register();
 		( new Feeds( $policy ) )->register();
+		( new AdminCleanup( $policy, self::is_network_forced() ) )->register();
 	}
 
 	/**
@@ -63,6 +66,15 @@ final class Plugin {
 		$filtered = apply_filters( 'wpdc_settings', $settings );
 
 		return Settings::from_storage( is_array( $filtered ) ? $filtered : $settings );
+	}
+
+	/**
+	 * Whether the network admin forces the network settings on every site.
+	 *
+	 * @return bool
+	 */
+	public static function is_network_forced() {
+		return is_multisite() && Settings::is_forced( get_site_option( Settings::NETWORK_OPTION, array() ) );
 	}
 
 	/**
