@@ -15,6 +15,13 @@ defined( 'ABSPATH' ) || exit;
  * Validates the form and builds the SQL that the handler passes to
  * $wpdb->prepare(). Comments are deleted in batches of IDs, so the comment
  * cache can be cleaned for exactly the rows that were removed.
+ *
+ * Only real comments are touched. Plugins keep other records in the comments
+ * table too, such as WooCommerce order notes ("order_note"), webhook delivery
+ * logs ("webhook_delivery") and Action Scheduler logs ("action_log"). Every
+ * query here, including the count shown on the form, is limited to the
+ * comment types from comment_types(), so the number shown is the number
+ * deleted and those records are never removed.
  */
 final class Purge {
 
@@ -29,6 +36,13 @@ final class Purge {
 
 	const BATCH_DEFAULT = 500;
 	const BATCH_MAX     = 5000;
+
+	/**
+	 * Comment types the tool deletes by default: regular comments (stored as
+	 * "comment" or, on older sites, an empty string), pingbacks, trackbacks
+	 * and WooCommerce product reviews.
+	 */
+	const COMMENT_TYPES = array( '', 'comment', 'pingback', 'trackback', 'review' );
 
 	/**
 	 * Allowed scopes.
@@ -107,41 +121,102 @@ final class Purge {
 	}
 
 	/**
+	 * Clean a list of comment types. comment_type is a VARCHAR(20) column, so
+	 * anything longer or with other characters is dropped. The empty string
+	 * is kept: older comments are stored with an empty type.
+	 *
+	 * @param mixed $types Raw list, for example from the wpdc_purge_comment_types filter.
+	 * @return string[] Unique types; the defaults when nothing valid is left.
+	 */
+	public static function comment_types( $types = null ) {
+		if ( ! is_array( $types ) ) {
+			return self::COMMENT_TYPES;
+		}
+		$clean = array();
+		foreach ( $types as $type ) {
+			if ( is_string( $type ) && preg_match( '/^[A-Za-z0-9_-]{0,20}$/', $type ) ) {
+				$clean[ $type ] = $type;
+			}
+		}
+		return array() === $clean ? self::COMMENT_TYPES : array_values( $clean );
+	}
+
+	/**
 	 * Query for the next batch of comment IDs and their post IDs.
 	 *
-	 * @param string   $comments   Comments table.
-	 * @param string   $posts      Posts table.
-	 * @param string   $scope      Scope.
-	 * @param string[] $post_types Post types for the "post_types" scope.
-	 * @param int      $batch      Batch size.
+	 * @param string        $comments      Comments table.
+	 * @param string        $posts         Posts table.
+	 * @param string        $scope         Scope.
+	 * @param string[]      $post_types    Post types for the "post_types" scope.
+	 * @param int           $batch         Batch size.
+	 * @param string[]|null $comment_types Comment types to delete; null for the defaults.
 	 * @return array{0: string, 1: array} SQL with placeholders and its arguments.
 	 * @throws \InvalidArgumentException For an unknown scope, a missing post type or a bad table name.
 	 */
-	public static function select_batch( $comments, $posts, $scope, array $post_types, $batch ) {
+	public static function select_batch( $comments, $posts, $scope, array $post_types, $batch, $comment_types = null ) {
+		list( $from, $where, $args ) = self::scope_sql( $comments, $posts, $scope, $post_types, $comment_types );
+		$args[]                      = self::batch_size( $batch );
+
+		return array(
+			"SELECT c.comment_ID, c.comment_post_ID FROM {$from} WHERE {$where} ORDER BY c.comment_ID LIMIT %d",
+			$args,
+		);
+	}
+
+	/**
+	 * Query that counts what select_batch() would delete for the same scope,
+	 * so the number shown on the form matches the rows removed.
+	 *
+	 * @param string        $comments      Comments table.
+	 * @param string        $posts         Posts table.
+	 * @param string        $scope         Scope.
+	 * @param string[]      $post_types    Post types for the "post_types" scope.
+	 * @param string[]|null $comment_types Comment types to delete; null for the defaults.
+	 * @return array{0: string, 1: array} SQL with placeholders and its arguments.
+	 * @throws \InvalidArgumentException For an unknown scope, a missing post type or a bad table name.
+	 */
+	public static function count_query( $comments, $posts, $scope, array $post_types, $comment_types = null ) {
+		list( $from, $where, $args ) = self::scope_sql( $comments, $posts, $scope, $post_types, $comment_types );
+
+		return array( "SELECT COUNT(*) FROM {$from} WHERE {$where}", $args );
+	}
+
+	/**
+	 * FROM and WHERE parts shared by select_batch() and count_query().
+	 *
+	 * @param string        $comments      Comments table.
+	 * @param string        $posts         Posts table.
+	 * @param string        $scope         Scope.
+	 * @param string[]      $post_types    Post types for the "post_types" scope.
+	 * @param string[]|null $comment_types Comment types to delete; null for the defaults.
+	 * @return array{0: string, 1: string, 2: array} FROM, WHERE and the WHERE arguments.
+	 * @throws \InvalidArgumentException For an unknown scope, a missing post type or a bad table name.
+	 */
+	private static function scope_sql( $comments, $posts, $scope, array $post_types, $comment_types ) {
 		$comments = self::table( $comments );
 		$posts    = self::table( $posts );
-		$batch    = self::batch_size( $batch );
+		$types    = self::comment_types( $comment_types );
+		$by_type  = 'c.comment_type IN (' . self::placeholders( count( $types ), '%s' ) . ')';
 
 		switch ( $scope ) {
 			case self::SCOPE_SPAM:
 				return array(
-					"SELECT comment_ID, comment_post_ID FROM `{$comments}` WHERE comment_approved = %s ORDER BY comment_ID LIMIT %d",
-					array( 'spam', $batch ),
+					"`{$comments}` c",
+					"c.comment_approved = %s AND {$by_type}",
+					array_merge( array( 'spam' ), $types ),
 				);
 
 			case self::SCOPE_ALL:
-				return array(
-					"SELECT comment_ID, comment_post_ID FROM `{$comments}` ORDER BY comment_ID LIMIT %d",
-					array( $batch ),
-				);
+				return array( "`{$comments}` c", $by_type, $types );
 
 			case self::SCOPE_POST_TYPES:
 				if ( array() === $post_types ) {
 					throw new \InvalidArgumentException( 'At least one post type is required.' );
 				}
 				return array(
-					"SELECT c.comment_ID, c.comment_post_ID FROM `{$comments}` c INNER JOIN `{$posts}` p ON p.ID = c.comment_post_ID WHERE p.post_type IN (" . self::placeholders( count( $post_types ), '%s' ) . ') ORDER BY c.comment_ID LIMIT %d',
-					array_merge( array_values( $post_types ), array( $batch ) ),
+					"`{$comments}` c INNER JOIN `{$posts}` p ON p.ID = c.comment_post_ID",
+					'p.post_type IN (' . self::placeholders( count( $post_types ), '%s' ) . ") AND {$by_type}",
+					array_merge( array_values( $post_types ), $types ),
 				);
 		}
 
@@ -174,24 +249,31 @@ final class Purge {
 	}
 
 	/**
-	 * Statement that resets stored comment counts after a purge, or null when
-	 * counts do not change (spam is never counted).
+	 * Statement that recounts stored comment counts after a purge, or null
+	 * when counts do not change (spam is never counted).
+	 *
+	 * Counts are recounted from the approved rows that are left, the way
+	 * wp_update_comment_count_now() counts them, instead of being set to 0:
+	 * records the tool keeps, such as order notes, still count.
 	 *
 	 * @param string   $posts      Posts table.
 	 * @param string   $scope      Scope.
 	 * @param string[] $post_types Post types for the "post_types" scope.
+	 * @param string   $comments   Comments table.
 	 * @return array{0: string, 1: array}|null
 	 */
-	public static function recount( $posts, $scope, array $post_types ) {
-		$posts = self::table( $posts );
+	public static function recount( $posts, $scope, array $post_types, $comments ) {
+		$posts    = self::table( $posts );
+		$comments = self::table( $comments );
+		$count    = "SELECT COUNT(*) FROM `{$comments}` WHERE `{$comments}`.comment_post_ID = `{$posts}`.ID AND `{$comments}`.comment_approved = %s";
 
 		if ( self::SCOPE_ALL === $scope ) {
-			return array( "UPDATE `{$posts}` SET comment_count = 0 WHERE comment_count <> %d", array( 0 ) );
+			return array( "UPDATE `{$posts}` SET comment_count = ({$count}) WHERE comment_count <> %d", array( '1', 0 ) );
 		}
 		if ( self::SCOPE_POST_TYPES === $scope && array() !== $post_types ) {
 			return array(
-				"UPDATE `{$posts}` SET comment_count = 0 WHERE post_type IN (" . self::placeholders( count( $post_types ), '%s' ) . ')',
-				array_values( $post_types ),
+				"UPDATE `{$posts}` SET comment_count = ({$count}) WHERE post_type IN (" . self::placeholders( count( $post_types ), '%s' ) . ')',
+				array_merge( array( '1' ), array_values( $post_types ) ),
 			);
 		}
 		return null;

@@ -25,6 +25,40 @@ final class PurgeRunner {
 	const MAX_BATCHES = 10000;
 
 	/**
+	 * Comment types the tool may delete, after the wpdc_purge_comment_types filter.
+	 *
+	 * @return string[]
+	 */
+	public static function comment_types() {
+		/**
+		 * Filter which comment types the bulk delete tool counts and deletes.
+		 *
+		 * Records that are not comments, such as WooCommerce order notes,
+		 * are left out by default. Add a type here only if it really is a
+		 * comment.
+		 *
+		 * @param string[] $types Comment types. Default: "", "comment", "pingback", "trackback", "review".
+		 */
+		return Purge::comment_types( apply_filters( 'wpdc_purge_comment_types', Purge::COMMENT_TYPES ) );
+	}
+
+	/**
+	 * How many comments run() would delete for a scope.
+	 *
+	 * @param string   $scope      One of the Purge::SCOPE_* constants.
+	 * @param string[] $post_types Post types for the "post_types" scope.
+	 * @return int
+	 */
+	public static function count( $scope, array $post_types = array() ) {
+		global $wpdb;
+
+		list( $sql, $args ) = Purge::count_query( $wpdb->comments, $wpdb->posts, $scope, $post_types, self::comment_types() );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- SQL with placeholders from Purge, table names validated there; the count must be current.
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $args ) );
+	}
+
+	/**
 	 * Delete comments.
 	 *
 	 * @param string   $scope      One of the Purge::SCOPE_* constants.
@@ -40,11 +74,12 @@ final class PurgeRunner {
 		 * @param int $size Batch size, 1 to 5000.
 		 */
 		$batch    = Purge::batch_size( apply_filters( 'wpdc_purge_batch_size', Purge::BATCH_DEFAULT ) );
+		$types    = self::comment_types();
 		$deleted  = 0;
 		$post_ids = array();
 
 		for ( $i = 0; $i < self::MAX_BATCHES; $i++ ) {
-			list( $sql, $args ) = Purge::select_batch( $wpdb->comments, $wpdb->posts, $scope, $post_types, $batch );
+			list( $sql, $args ) = Purge::select_batch( $wpdb->comments, $wpdb->posts, $scope, $post_types, $batch, $types );
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- SQL with placeholders from Purge, table names validated there.
 			$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A );
@@ -74,7 +109,7 @@ final class PurgeRunner {
 			$deleted += count( $ids );
 		}
 
-		$recount = Purge::recount( $wpdb->posts, $scope, $post_types );
+		$recount = Purge::recount( $wpdb->posts, $scope, $post_types, $wpdb->comments );
 		if ( null !== $recount ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- See above.
 			$wpdb->query( $wpdb->prepare( $recount[0], $recount[1] ) );
