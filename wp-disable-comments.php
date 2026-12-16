@@ -3,7 +3,7 @@
  * Plugin Name:       WP Disable Comments
  * Plugin URI:        https://github.com/asimcreative/wp-disable-comments
  * Description:       Disable comments site-wide or per post type. Removes the comment UI, admin menu, dashboard and sidebar widgets, comment blocks, REST endpoints, comment feeds and XML-RPC pingbacks. Includes a bulk delete tool and multisite network settings.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.6
  * Tested up to:      7.2
  * Requires PHP:      7.4
@@ -23,7 +23,7 @@ if ( defined( 'WPDC_VERSION' ) ) {
 	return;
 }
 
-define( 'WPDC_VERSION', '1.0.0' );
+define( 'WPDC_VERSION', '1.0.1' );
 define( 'WPDC_FILE', __FILE__ );
 define( 'WPDC_DIR', __DIR__ . '/' );
 

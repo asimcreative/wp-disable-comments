@@ -77,8 +77,10 @@ Network settings use the same keys in the `wpdc_network_settings` site option, p
 The **Delete comments** box at the bottom of the settings screen is independent of the mode. Choose:
 
 - **Spam comments only**: rows with `comment_approved = 'spam'`.
-- **All comments**: every comment, including spam and trash. Stored comment counts are reset.
+- **All comments**: every comment, including spam and trash. Stored comment counts are recounted.
 - **All comments on these post types**: comments whose post has one of the ticked types.
+
+Only real comments are deleted: comment types `comment` (or empty on older sites), `pingback`, `trackback` and `review` (WooCommerce product reviews). Other records that plugins keep in the comments table, such as WooCommerce order notes (`order_note`), webhook delivery logs (`webhook_delivery`) and Action Scheduler logs (`action_log`), are never deleted, and the numbers shown next to each choice are counted with the same conditions as the delete. Change the list with the `wpdc_purge_comment_types` filter.
 
 Type `DELETE` and confirm. Comments and their meta are removed in batches of 500 with direct, prepared queries (much faster than `wp_delete_comment()` on sites with a large spam backlog), replies to deleted comments move to the top level, and comment and post caches are cleaned. **There is no undo: back up the database first.**
 
@@ -91,6 +93,7 @@ Type `DELETE` and confirm. Comments and their meta are removed in batches of 500
 | `wpdc_post_type_choices` | filter | `array $choices` | Change the post types listed on the settings screens. |
 | `wpdc_redirect_admin_screens` | filter | `string[] $screens` | Change which admin screens redirect to the dashboard. |
 | `wpdc_purge_batch_size` | filter | `int $size` | Delete more or fewer comments per query (1 to 5000). |
+| `wpdc_purge_comment_types` | filter | `string[] $types` | Change which comment types the bulk delete tool counts and deletes. |
 | `wpdc_comments_purged` | action | `int $deleted, string $scope, string[] $post_types` | Log bulk deletes or clear an external cache. |
 
 ```php
