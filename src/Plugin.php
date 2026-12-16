@@ -8,6 +8,7 @@
 namespace AsimSaleem\DisableComments;
 
 use AsimSaleem\DisableComments\Admin\AdminCleanup;
+use AsimSaleem\DisableComments\Admin\NetworkSettingsPage;
 use AsimSaleem\DisableComments\Admin\PurgeTool;
 use AsimSaleem\DisableComments\Admin\SettingsPage;
 
@@ -51,7 +52,43 @@ final class Plugin {
 			( new SettingsPage() )->register();
 			( new PurgeTool() )->register();
 			add_filter( 'plugin_action_links_' . plugin_basename( WPDC_FILE ), array( __CLASS__, 'action_links' ) );
+
+			if ( self::is_network_active() ) {
+				( new NetworkSettingsPage() )->register();
+				add_filter( 'network_admin_plugin_action_links_' . plugin_basename( WPDC_FILE ), array( __CLASS__, 'network_action_links' ) );
+			}
 		}
+	}
+
+	/**
+	 * Whether the plugin is network activated on a multisite install.
+	 *
+	 * @return bool
+	 */
+	public static function is_network_active() {
+		if ( ! is_multisite() ) {
+			return false;
+		}
+		$plugins = get_site_option( 'active_sitewide_plugins', array() );
+		return is_array( $plugins ) && isset( $plugins[ plugin_basename( WPDC_FILE ) ] );
+	}
+
+	/**
+	 * Add a "Settings" link on the network Plugins screen.
+	 *
+	 * @param array $links Links.
+	 * @return array
+	 */
+	public static function network_action_links( $links ) {
+		array_unshift(
+			$links,
+			sprintf(
+				'<a href="%s">%s</a>',
+				esc_url( network_admin_url( 'settings.php?page=' . NetworkSettingsPage::SLUG ) ),
+				esc_html__( 'Settings', 'wp-disable-comments' )
+			)
+		);
+		return $links;
 	}
 
 	/**
