@@ -37,6 +37,7 @@ final class Plugin {
 		$policy = new Policy( self::settings() );
 
 		( new Comments( $policy ) )->register();
+		( new Rest( $policy ) )->register();
 	}
 
 	/**
