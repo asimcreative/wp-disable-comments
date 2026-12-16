@@ -50,7 +50,7 @@ final class Rest {
 
 		// Belt and braces: closed posts already refuse new comments, but a
 		// plugin forcing comments_open() back on must not reopen the REST route.
-		add_filter( 'rest_pre_insert_comment', array( $this, 'reject_insert' ), 10, 2 );
+		add_filter( 'rest_pre_insert_comment', array( $this, 'reject_insert' ) );
 	}
 
 	/**
@@ -72,11 +72,10 @@ final class Rest {
 	/**
 	 * Refuse to create comments on disabled post types.
 	 *
-	 * @param array|\WP_Error  $prepared Prepared comment, or an error.
-	 * @param \WP_REST_Request $request  Request.
+	 * @param array|\WP_Error $prepared Prepared comment, or an error.
 	 * @return array|\WP_Error
 	 */
-	public function reject_insert( $prepared, $request ) {
+	public function reject_insert( $prepared ) {
 		if ( is_wp_error( $prepared ) || ! is_array( $prepared ) ) {
 			return $prepared;
 		}

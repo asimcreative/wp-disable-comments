@@ -54,7 +54,7 @@ final class PurgeRunner {
 
 			$ids = array();
 			foreach ( $rows as $row ) {
-				$ids[]                                   = (int) $row['comment_ID'];
+				$ids[]                                     = (int) $row['comment_ID'];
 				$post_ids[ (int) $row['comment_post_ID'] ] = true;
 			}
 

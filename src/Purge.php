@@ -115,6 +115,7 @@ final class Purge {
 	 * @param string[] $post_types Post types for the "post_types" scope.
 	 * @param int      $batch      Batch size.
 	 * @return array{0: string, 1: array} SQL with placeholders and its arguments.
+	 * @throws \InvalidArgumentException For an unknown scope, a missing post type or a bad table name.
 	 */
 	public static function select_batch( $comments, $posts, $scope, array $post_types, $batch ) {
 		$comments = self::table( $comments );

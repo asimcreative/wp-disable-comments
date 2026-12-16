@@ -79,7 +79,7 @@ final class Comments {
 	/**
 	 * Close comments and pings on disabled post types.
 	 *
-	 * @param bool             $open    Whether the post is open.
+	 * @param bool              $open    Whether the post is open.
 	 * @param int|\WP_Post|null $post_id Post ID or object.
 	 * @return bool
 	 */

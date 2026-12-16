@@ -165,7 +165,7 @@ final class Plugin {
 	/**
 	 * Whether comments are disabled for a post.
 	 *
-	 * @param Policy               $policy Policy.
+	 * @param Policy            $policy Policy.
 	 * @param int|\WP_Post|null $post   Post, ID or null for the current post.
 	 * @return bool
 	 */
