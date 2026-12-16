@@ -8,6 +8,7 @@
 namespace AsimSaleem\DisableComments;
 
 use AsimSaleem\DisableComments\Admin\AdminCleanup;
+use AsimSaleem\DisableComments\Admin\SettingsPage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,6 +45,29 @@ final class Plugin {
 		( new Feeds( $policy ) )->register();
 		( new Widgets( $policy ) )->register();
 		( new AdminCleanup( $policy, self::is_network_forced() ) )->register();
+
+		if ( is_admin() ) {
+			( new SettingsPage() )->register();
+			add_filter( 'plugin_action_links_' . plugin_basename( WPDC_FILE ), array( __CLASS__, 'action_links' ) );
+		}
+	}
+
+	/**
+	 * Add a "Settings" link on the Plugins screen.
+	 *
+	 * @param array $links Links.
+	 * @return array
+	 */
+	public static function action_links( $links ) {
+		array_unshift(
+			$links,
+			sprintf(
+				'<a href="%s">%s</a>',
+				esc_url( admin_url( 'options-general.php?page=' . SettingsPage::SLUG ) ),
+				esc_html__( 'Settings', 'wp-disable-comments' )
+			)
+		);
+		return $links;
 	}
 
 	/**
