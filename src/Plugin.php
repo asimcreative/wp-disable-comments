@@ -39,6 +39,7 @@ final class Plugin {
 		( new Comments( $policy ) )->register();
 		( new Rest( $policy ) )->register();
 		( new Pingbacks( $policy ) )->register();
+		( new Feeds( $policy ) )->register();
 	}
 
 	/**
