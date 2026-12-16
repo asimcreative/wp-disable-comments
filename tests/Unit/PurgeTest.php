@@ -99,25 +99,26 @@ final class PurgeTest extends TestCase {
 	public function test_select_spam_batch() {
 		list( $sql, $args ) = Purge::select_batch( 'wp_comments', 'wp_posts', 'spam', array(), 100 );
 
-		$this->assertSame( 'SELECT comment_ID, comment_post_ID FROM `wp_comments` WHERE comment_approved = %s ORDER BY comment_ID LIMIT %d', $sql );
-		$this->assertSame( array( 'spam', 100 ), $args );
+		$this->assertSame( 'SELECT c.comment_ID, c.comment_post_ID FROM `wp_comments` c WHERE c.comment_approved = %s AND c.comment_type IN (%s, %s, %s, %s, %s) ORDER BY c.comment_ID LIMIT %d', $sql );
+		$this->assertSame( array( 'spam', '', 'comment', 'pingback', 'trackback', 'review', 100 ), $args );
 	}
 
 	public function test_select_all_batch() {
 		list( $sql, $args ) = Purge::select_batch( 'wp_2_comments', 'wp_2_posts', 'all', array( 'page' ), 0 );
 
-		$this->assertSame( 'SELECT comment_ID, comment_post_ID FROM `wp_2_comments` ORDER BY comment_ID LIMIT %d', $sql );
-		$this->assertSame( array( 1 ), $args );
+		$this->assertSame( 'SELECT c.comment_ID, c.comment_post_ID FROM `wp_2_comments` c WHERE c.comment_type IN (%s, %s, %s, %s, %s) ORDER BY c.comment_ID LIMIT %d', $sql );
+		$this->assertSame( array( '', 'comment', 'pingback', 'trackback', 'review', 1 ), $args );
+		$this->assertNotContains( 'order_note', $args );
 	}
 
 	public function test_select_post_types_batch_joins_posts() {
 		list( $sql, $args ) = Purge::select_batch( 'wp_comments', 'wp_posts', 'post_types', array( 'page', 'product' ), 500 );
 
 		$this->assertSame(
-			'SELECT c.comment_ID, c.comment_post_ID FROM `wp_comments` c INNER JOIN `wp_posts` p ON p.ID = c.comment_post_ID WHERE p.post_type IN (%s, %s) ORDER BY c.comment_ID LIMIT %d',
+			'SELECT c.comment_ID, c.comment_post_ID FROM `wp_comments` c INNER JOIN `wp_posts` p ON p.ID = c.comment_post_ID WHERE p.post_type IN (%s, %s) AND c.comment_type IN (%s, %s, %s, %s, %s) ORDER BY c.comment_ID LIMIT %d',
 			$sql
 		);
-		$this->assertSame( array( 'page', 'product', 500 ), $args );
+		$this->assertSame( array( 'page', 'product', '', 'comment', 'pingback', 'trackback', 'review', 500 ), $args );
 		$this->assertSame( substr_count( $sql, '%' ), count( $args ) );
 	}
 
@@ -150,16 +151,37 @@ final class PurgeTest extends TestCase {
 	}
 
 	public function test_recount_per_scope() {
-		$this->assertNull( Purge::recount( 'wp_posts', 'spam', array() ) );
+		$count = '(SELECT COUNT(*) FROM `wp_comments` WHERE `wp_comments`.comment_post_ID = `wp_posts`.ID AND `wp_comments`.comment_approved = %s)';
+
+		$this->assertNull( Purge::recount( 'wp_posts', 'spam', array(), 'wp_comments' ) );
 		$this->assertSame(
-			array( 'UPDATE `wp_posts` SET comment_count = 0 WHERE comment_count <> %d', array( 0 ) ),
-			Purge::recount( 'wp_posts', 'all', array() )
+			array( "UPDATE `wp_posts` SET comment_count = {$count} WHERE comment_count <> %d", array( '1', 0 ) ),
+			Purge::recount( 'wp_posts', 'all', array(), 'wp_comments' )
 		);
 		$this->assertSame(
-			array( 'UPDATE `wp_posts` SET comment_count = 0 WHERE post_type IN (%s)', array( 'page' ) ),
-			Purge::recount( 'wp_posts', 'post_types', array( 'page' ) )
+			array( "UPDATE `wp_posts` SET comment_count = {$count} WHERE post_type IN (%s)", array( '1', 'page' ) ),
+			Purge::recount( 'wp_posts', 'post_types', array( 'page' ), 'wp_comments' )
 		);
-		$this->assertNull( Purge::recount( 'wp_posts', 'post_types', array() ) );
+		$this->assertNull( Purge::recount( 'wp_posts', 'post_types', array(), 'wp_comments' ) );
+	}
+
+	public function test_comment_types_are_cleaned() {
+		$this->assertSame( Purge::COMMENT_TYPES, Purge::comment_types( null ) );
+		$this->assertSame( Purge::COMMENT_TYPES, Purge::comment_types( array() ) );
+		$this->assertSame( Purge::COMMENT_TYPES, Purge::comment_types( array( "x' OR 1=1 --", 42 ) ) );
+		$this->assertSame( array( 'comment', '' ), Purge::comment_types( array( 'comment', '', 'comment', str_repeat( 'a', 21 ) ) ) );
+	}
+
+	public function test_count_query_uses_the_same_conditions_as_the_delete() {
+		foreach ( array( array( 'spam', array() ), array( 'all', array() ), array( 'post_types', array( 'page' ) ) ) as $case ) {
+			list( $select, $select_args ) = Purge::select_batch( 'wp_comments', 'wp_posts', $case[0], $case[1], 10 );
+			list( $count, $count_args )   = Purge::count_query( 'wp_comments', 'wp_posts', $case[0], $case[1] );
+
+			$this->assertStringStartsWith( 'SELECT COUNT(*) FROM ', $count );
+			$where = substr( $count, strlen( 'SELECT COUNT(*) FROM ' ) );
+			$this->assertStringContainsString( $where . ' ORDER BY', $select );
+			$this->assertSame( $count_args, array_slice( $select_args, 0, -1 ) );
+		}
 	}
 
 	public function test_placeholders_and_ids() {

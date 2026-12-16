@@ -3,6 +3,21 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Fixed
+
+- Bulk delete "All comments" deleted every row in the comments table, including WooCommerce order notes (`order_note`), webhook delivery logs (`webhook_delivery`) and Action Scheduler logs (`action_log`), while the number shown left them out. Every scope now deletes only the comment types `comment`, empty, `pingback`, `trackback` and `review`, and the numbers on the form are counted with the same conditions, so they match the rows deleted.
+
+### Changed
+
+- Stored comment counts are recounted from the approved rows that are left after a bulk delete instead of being set to 0.
+
+### Added
+
+- `wpdc_purge_comment_types` filter to change which comment types the bulk delete tool counts and deletes.
+- Tests that run the bulk delete SQL against an in-memory SQLite database with order notes, webhook and Action Scheduler records.
+
 ## 1.0.0 - 2026-12-16
 
 ### Added

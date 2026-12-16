@@ -48,12 +48,9 @@ final class PurgeTool {
 			return;
 		}
 
-		$counts = (array) wp_count_comments();
-		$spam   = isset( $counts['spam'] ) ? (int) $counts['spam'] : 0;
-		$total  = 0;
-		foreach ( array( 'approved', 'moderated', 'spam', 'trash', 'post-trashed' ) as $status ) {
-			$total += isset( $counts[ $status ] ) ? (int) $counts[ $status ] : 0;
-		}
+		// Counted with the same conditions as the delete, so the numbers shown are the rows removed.
+		$spam  = PurgeRunner::count( Purge::SCOPE_SPAM );
+		$total = PurgeRunner::count( Purge::SCOPE_ALL );
 
 		self::render_notice();
 
@@ -62,6 +59,10 @@ final class PurgeTool {
 		printf(
 			'<p>%s</p>',
 			esc_html__( 'Permanently remove comments from the database. This cannot be undone, so take a backup first. Disabling comments above does not delete anything; this tool is optional.', 'wp-disable-comments' )
+		);
+		printf(
+			'<p>%s</p>',
+			esc_html__( 'Only comments, pingbacks, trackbacks and product reviews are deleted. Records other plugins keep in the comments table, such as WooCommerce order notes, are left alone and are not included in the numbers below.', 'wp-disable-comments' )
 		);
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="wpdc-purge">';

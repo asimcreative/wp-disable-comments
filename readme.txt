@@ -4,7 +4,7 @@ Tags: disable comments, comments, spam, pingbacks, multisite
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,7 @@ WP Disable Comments switches comments off properly. Choose "Everywhere" or "Only
 * **REST API**: removes /wp/v2/comments when disabled everywhere; otherwise filters out disabled post types and refuses new comments on them.
 * **Comment feeds**: links removed, feed URLs redirect with a 301.
 * **XML-RPC pingbacks**: pingback and comment methods removed, X-Pingback header dropped, outgoing pingbacks stopped. Publishing through XML-RPC keeps working.
-* **Bulk delete tool**: delete spam, all comments or all comments on chosen post types, after typing DELETE. Batched and cache-aware.
+* **Bulk delete tool**: delete spam, all comments or all comments on chosen post types, after typing DELETE. Batched and cache-aware. WooCommerce order notes and other non-comment records are never deleted.
 * **Multisite**: per-site settings, plus network settings that can apply to every site when network activated.
 
 = For developers =
@@ -63,10 +63,17 @@ Yes. Each site has its own settings, and the network admin can apply one set of 
 
 == Changelog ==
 
+= 1.0.1 =
+* Fixed: "All comments" in the bulk delete tool no longer deletes WooCommerce order notes, webhook delivery logs, Action Scheduler logs or other records that are not comments. The numbers shown now match the rows deleted.
+* Changed: comment counts are recounted after a bulk delete instead of being set to 0.
+
 = 1.0.0 =
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Fixes the bulk delete tool deleting WooCommerce order notes with "All comments". Update before using the tool.
 
 = 1.0.0 =
 Initial release.
