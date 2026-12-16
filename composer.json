@@ -1,0 +1,50 @@
+{
+    "name": "asimcreative/wp-disable-comments",
+    "description": "Disable WordPress comments site-wide or per post type: removes the comment UI, admin menu, widgets, blocks, REST endpoints, comment feeds and XML-RPC pingbacks, with a safe bulk delete tool and multisite support.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/asimcreative/wp-disable-comments",
+    "keywords": [
+        "wordpress",
+        "wordpress-plugin",
+        "disable-comments",
+        "comments",
+        "spam",
+        "pingbacks",
+        "multisite"
+    ],
+    "authors": [
+        {
+            "name": "Muhammad Asim Saleem",
+            "homepage": "https://www.asimsaleem.dev"
+        }
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "phpunit/phpunit": "^9.6",
+        "wp-coding-standards/wpcs": "^3.1"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AsimSaleem\\DisableComments\\": "src/",
+            "AsimSaleem\\DisableComments\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "phpcs": "phpcs",
+        "phpcbf": "phpcbf"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}
