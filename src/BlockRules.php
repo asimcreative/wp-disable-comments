@@ -43,6 +43,16 @@ final class BlockRules {
 	}
 
 	/**
+	 * Whether a block is one of the comment blocks.
+	 *
+	 * @param mixed $name Block name.
+	 * @return bool
+	 */
+	public static function is_comment_block( $name ) {
+		return is_string( $name ) && in_array( $name, array_merge( self::post_blocks(), self::site_blocks() ), true );
+	}
+
+	/**
 	 * Whether a block's front-end output should be dropped.
 	 *
 	 * @param string $name          Block name.
@@ -80,7 +90,7 @@ final class BlockRules {
 		if ( ! $everywhere || ! is_array( $args ) ) {
 			return $args;
 		}
-		if ( ! in_array( $name, array_merge( self::post_blocks(), self::site_blocks() ), true ) ) {
+		if ( ! self::is_comment_block( $name ) ) {
 			return $args;
 		}
 		if ( ! isset( $args['supports'] ) || ! is_array( $args['supports'] ) ) {

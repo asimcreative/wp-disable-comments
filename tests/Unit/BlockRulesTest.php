@@ -40,6 +40,14 @@ final class BlockRulesTest extends TestCase {
 		$this->assertSame( array( 'core/latest-comments' ), BlockRules::site_blocks() );
 	}
 
+	public function test_is_comment_block() {
+		$this->assertTrue( BlockRules::is_comment_block( 'core/comments' ) );
+		$this->assertTrue( BlockRules::is_comment_block( 'core/latest-comments' ) );
+		$this->assertFalse( BlockRules::is_comment_block( 'core/comment-template' ) );
+		$this->assertFalse( BlockRules::is_comment_block( 'core/paragraph' ) );
+		$this->assertFalse( BlockRules::is_comment_block( array() ) );
+	}
+
 	public function test_inserter_is_hidden_when_disabled_everywhere() {
 		$args = BlockRules::filter_block_args( array( 'supports' => array( 'html' => false ) ), 'core/latest-comments', true );
 		$this->assertSame(

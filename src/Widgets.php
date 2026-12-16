@@ -79,7 +79,7 @@ final class Widgets {
 	 */
 	public function filter_render( $content, $block, $instance = null ) {
 		$name = isset( $block['blockName'] ) ? $block['blockName'] : null;
-		if ( ! is_string( $name ) || 0 !== strpos( $name, 'core/' ) ) {
+		if ( ! BlockRules::is_comment_block( $name ) ) {
 			return $content;
 		}
 
