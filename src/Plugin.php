@@ -42,6 +42,7 @@ final class Plugin {
 		( new Rest( $policy ) )->register();
 		( new Pingbacks( $policy ) )->register();
 		( new Feeds( $policy ) )->register();
+		( new Widgets( $policy ) )->register();
 		( new AdminCleanup( $policy, self::is_network_forced() ) )->register();
 	}
 
