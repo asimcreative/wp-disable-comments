@@ -8,6 +8,7 @@
 namespace AsimSaleem\DisableComments;
 
 use AsimSaleem\DisableComments\Admin\AdminCleanup;
+use AsimSaleem\DisableComments\Admin\PurgeTool;
 use AsimSaleem\DisableComments\Admin\SettingsPage;
 
 defined( 'ABSPATH' ) || exit;
@@ -48,6 +49,7 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			( new SettingsPage() )->register();
+			( new PurgeTool() )->register();
 			add_filter( 'plugin_action_links_' . plugin_basename( WPDC_FILE ), array( __CLASS__, 'action_links' ) );
 		}
 	}

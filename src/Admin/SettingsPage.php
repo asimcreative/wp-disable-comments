@@ -138,6 +138,7 @@ final class SettingsPage {
 			echo '</form>';
 		}
 
+		PurgeTool::render( admin_url( 'options-general.php?page=' . self::SLUG ) );
 		Fields::footer();
 		echo '</div>';
 	}
