@@ -33,6 +33,63 @@ final class Plugin {
 		self::$booted = true;
 
 		add_action( 'init', array( __CLASS__, 'load_textdomain' ) );
+
+		$policy = new Policy( self::settings() );
+
+		( new Comments( $policy ) )->register();
+	}
+
+	/**
+	 * Effective settings for the current site, after the "wpdc_settings" filter.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function settings() {
+		$multisite = is_multisite();
+		$settings  = Settings::resolve(
+			get_option( Settings::OPTION, array() ),
+			$multisite ? get_site_option( Settings::NETWORK_OPTION, array() ) : array(),
+			$multisite
+		);
+
+		/**
+		 * Filter the effective settings. Values are sanitized again afterwards.
+		 *
+		 * @param array<string, mixed> $settings Settings.
+		 */
+		$filtered = apply_filters( 'wpdc_settings', $settings );
+
+		return Settings::from_storage( is_array( $filtered ) ? $filtered : $settings );
+	}
+
+	/**
+	 * Whether comments are disabled for a post type, after the
+	 * "wpdc_disabled_for_post_type" filter.
+	 *
+	 * @param Policy      $policy    Policy.
+	 * @param string|null $post_type Post type key, or null when unknown.
+	 * @return bool
+	 */
+	public static function disabled_for( Policy $policy, $post_type ) {
+		/**
+		 * Filter whether comments are disabled for a post type.
+		 *
+		 * @param bool        $disabled  Decision from the settings.
+		 * @param string|null $post_type Post type key, or null when unknown.
+		 */
+		return (bool) apply_filters( 'wpdc_disabled_for_post_type', $policy->is_disabled_for( $post_type ), $post_type );
+	}
+
+	/**
+	 * Whether comments are disabled for a post.
+	 *
+	 * @param Policy               $policy Policy.
+	 * @param int|\WP_Post|null $post   Post, ID or null for the current post.
+	 * @return bool
+	 */
+	public static function disabled_for_post( Policy $policy, $post = null ) {
+		$post = get_post( $post );
+		return self::disabled_for( $policy, $post ? $post->post_type : null );
 	}
 
 	/**
