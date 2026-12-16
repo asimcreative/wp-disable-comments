@@ -112,14 +112,17 @@ final class Plugin {
 	/**
 	 * Effective settings for the current site, after the "wpdc_settings" filter.
 	 *
+	 * Network settings only count while the plugin is network activated, so a
+	 * leftover "force" flag cannot override a site that activated it alone.
+	 *
 	 * @return array<string, mixed>
 	 */
 	public static function settings() {
-		$multisite = is_multisite();
-		$settings  = Settings::resolve(
+		$network_active = self::is_network_active();
+		$settings       = Settings::resolve(
 			get_option( Settings::OPTION, array() ),
-			$multisite ? get_site_option( Settings::NETWORK_OPTION, array() ) : array(),
-			$multisite
+			$network_active ? get_site_option( Settings::NETWORK_OPTION, array() ) : array(),
+			$network_active
 		);
 
 		/**
@@ -138,7 +141,7 @@ final class Plugin {
 	 * @return bool
 	 */
 	public static function is_network_forced() {
-		return is_multisite() && Settings::is_forced( get_site_option( Settings::NETWORK_OPTION, array() ) );
+		return self::is_network_active() && Settings::is_forced( get_site_option( Settings::NETWORK_OPTION, array() ) );
 	}
 
 	/**
