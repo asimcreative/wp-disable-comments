@@ -2,11 +2,11 @@
 
 Disable comments in WordPress everywhere or only on the post types you choose. The plugin closes comments and pingbacks, hides existing comments, and removes what is left behind: the Comments menu, Discussion settings, dashboard and sidebar widgets, comment blocks, the `/wp/v2/comments` REST endpoints, comment feeds and XML-RPC pingbacks. It also has a safe bulk delete tool for spam or all comments, and network settings for multisite.
 
+[![CI](https://github.com/asimcreative/wp-disable-comments/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/wp-disable-comments/actions/workflows/ci.yml)
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 [![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4.svg)](https://www.php.net/)
 [![WordPress 6.6+](https://img.shields.io/badge/WordPress-6.6%2B-21759b.svg)](https://wordpress.org/)
 [![Tested up to 7.2](https://img.shields.io/badge/tested%20up%20to-7.2-21759b.svg)](https://wordpress.org/)
-[![Tests: PHPUnit](https://img.shields.io/badge/tests-PHPUnit-informational.svg)](tests/Unit)
 [![Code style: WPCS](https://img.shields.io/badge/code%20style-WPCS-success.svg)](phpcs.xml.dist)
 
 Ticking "Allow people to submit comments on new posts" off in Settings → Discussion only affects new posts. Old posts stay open, spam bots keep posting through the REST API and XML-RPC, and the Comments menu, widgets and feeds remain. This plugin switches comments off properly, in one place, without deleting anything unless you ask it to.
