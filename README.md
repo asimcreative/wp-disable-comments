@@ -2,12 +2,7 @@
 
 Disable comments in WordPress everywhere or only on the post types you choose. The plugin closes comments and pingbacks, hides existing comments, and removes what is left behind: the Comments menu, Discussion settings, dashboard and sidebar widgets, comment blocks, the `/wp/v2/comments` REST endpoints, comment feeds and XML-RPC pingbacks. It also has a safe bulk delete tool for spam or all comments, and network settings for multisite.
 
-[![CI](https://github.com/asimcreative/wp-disable-comments/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/wp-disable-comments/actions/workflows/ci.yml)
-[![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4.svg)](https://www.php.net/)
-[![WordPress 6.6+](https://img.shields.io/badge/WordPress-6.6%2B-21759b.svg)](https://wordpress.org/)
-[![Tested up to 7.2](https://img.shields.io/badge/tested%20up%20to-7.2-21759b.svg)](https://wordpress.org/)
-[![Code style: WPCS](https://img.shields.io/badge/code%20style-WPCS-success.svg)](phpcs.xml.dist)
+[![CI](https://github.com/asimcreative/wp-disable-comments/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/wp-disable-comments/actions/workflows/ci.yml) [![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE) [![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4.svg)](https://www.php.net/) [![WordPress 6.6+](https://img.shields.io/badge/WordPress-6.6%2B-21759b.svg)](https://wordpress.org/) [![Tested up to 7.2](https://img.shields.io/badge/tested%20up%20to-7.2-21759b.svg)](https://wordpress.org/) [![Code style: WPCS](https://img.shields.io/badge/code%20style-WPCS-success.svg)](phpcs.xml.dist)
 
 Ticking "Allow people to submit comments on new posts" off in Settings → Discussion only affects new posts. Old posts stay open, spam bots keep posting through the REST API and XML-RPC, and the Comments menu, widgets and feeds remain. This plugin switches comments off properly, in one place, without deleting anything unless you ask it to.
 
@@ -111,26 +106,19 @@ add_filter( 'wpdc_disabled_for_post_type', function ( $disabled, $post_type ) {
 
 ## FAQ
 
-**Does disabling comments delete them?**
-No. Comments are only hidden. Switch the plugin off (or the mode to Off) and they are back. Only the bulk delete tool deletes, and only after you type `DELETE`.
+**Does disabling comments delete them?** No. Comments are only hidden. Switch the plugin off (or the mode to Off) and they are back. Only the bulk delete tool deletes, and only after you type `DELETE`.
 
-**Will spam bots still be able to post?**
-No. `wp-comments-post.php` refuses comments on closed posts, the REST route is removed or refuses inserts, and XML-RPC no longer has `wp.newComment` or `pingback.ping`. If spam still arrives, a page cache may be serving an old form; purge it.
+**Will spam bots still be able to post?** No. `wp-comments-post.php` refuses comments on closed posts, the REST route is removed or refuses inserts, and XML-RPC no longer has `wp.newComment` or `pingback.ping`. If spam still arrives, a page cache may be serving an old form; purge it.
 
-**Can I keep comments on blog posts but turn them off on pages and media?**
-Yes. Choose **Only on selected post types** and tick Pages and Media.
+**Can I keep comments on blog posts but turn them off on pages and media?** Yes. Choose **Only on selected post types** and tick Pages and Media.
 
-**My theme still shows a comment section.**
-Some themes print their own markup outside `comments_template()`. With "Hide existing comments" on, the comment list, count and form are empty; if a heading remains, hide it with your theme's settings or CSS.
+**My theme still shows a comment section.** Some themes print their own markup outside `comments_template()`. With "Hide existing comments" on, the comment list, count and form are empty; if a heading remains, hide it with your theme's settings or CSS.
 
-**Does it work with WooCommerce?**
-Product reviews are comments on the `product` post type. Leave Products unticked (or use the `wpdc_disabled_for_post_type` example above) to keep reviews.
+**Does it work with WooCommerce?** Product reviews are comments on the `product` post type. Leave Products unticked (or use the `wpdc_disabled_for_post_type` example above) to keep reviews.
 
-**What happens on multisite?**
-Activated on one site, it only affects that site. Network activated, each site has its own settings unless the network admin ticks **Apply to every site in the network**.
+**What happens on multisite?** Activated on one site, it only affects that site. Network activated, each site has its own settings unless the network admin ticks **Apply to every site in the network**.
 
-**Does the plugin make external requests or collect data?**
-No. No tracking, no telemetry, no external assets.
+**Does the plugin make external requests or collect data?** No. No tracking, no telemetry, no external assets.
 
 ## Development
 
