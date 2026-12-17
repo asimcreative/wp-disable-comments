@@ -30,7 +30,7 @@ WP Disable Comments switches comments off properly. Choose "Everywhere" or "Only
 
 = For developers =
 
-Hooks: `wpdc_settings`, `wpdc_disabled_for_post_type`, `wpdc_post_type_choices`, `wpdc_redirect_admin_screens`, `wpdc_purge_batch_size`, `wpdc_comments_purged`. See the README on GitHub for examples.
+Hooks: `wpdc_settings`, `wpdc_disabled_for_post_type`, `wpdc_post_type_choices`, `wpdc_redirect_admin_screens`, `wpdc_purge_batch_size`, `wpdc_purge_comment_types`, `wpdc_comments_purged`. See the README on GitHub for examples.
 
 = Privacy =
 
@@ -45,21 +45,37 @@ No external requests, no tracking, no telemetry, no cookies.
 
 == Frequently Asked Questions ==
 
+= Is WP Disable Comments free? =
+
+Yes. It is free, open-source software licensed GPL-2.0-or-later.
+
 = Does disabling comments delete them? =
 
-No. They are hidden and come back when you switch the plugin off. Only the bulk delete tool deletes comments, after you type DELETE.
+No. Comments are only hidden. Switch the plugin off (or the mode to Off) and they are back. Only the bulk delete tool deletes, and only after you type DELETE.
 
-= Can I keep comments on posts but not on pages? =
+= Will spam bots still be able to post comments? =
 
-Yes. Choose Only on selected post types and tick Pages.
+No. wp-comments-post.php refuses comments on closed posts, the REST route is removed or refuses inserts, and XML-RPC no longer has wp.newComment or pingback.ping. If spam still arrives, a page cache may be serving an old form; purge it.
 
-= Does it work with WooCommerce reviews? =
+= Can I keep comments on blog posts but turn them off on pages and media? =
 
-Reviews are comments on the product post type. Leave Products unticked to keep them.
+Yes. Choose Only on selected post types and tick Pages and Media.
 
-= Does it work on multisite? =
+= Why does my theme still show a comment section? =
 
-Yes. Each site has its own settings, and the network admin can apply one set of settings to every site.
+Some themes print their own markup outside comments_template(). With "Hide existing comments" on, the comment list, count and form are empty; if a heading remains, hide it with your theme's settings or CSS.
+
+= Does it work with WooCommerce product reviews? =
+
+Product reviews are comments on the product post type. Leave Products unticked (or use the wpdc_disabled_for_post_type filter) to keep reviews.
+
+= What happens on multisite? =
+
+Activated on one site, it only affects that site. Network activated, each site has its own settings unless the network admin ticks Apply to every site in the network.
+
+= Does the plugin make external requests or collect data? =
+
+No. No tracking, no telemetry, no external assets.
 
 == Changelog ==
 
