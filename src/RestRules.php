@@ -55,22 +55,41 @@ final class RestRules {
 	}
 
 	/**
-	 * Exclude disabled post types from a REST comments query
-	 * ("rest_comment_query" filter), keeping any exclusions already present.
+	 * Keep comments on disabled post types out of a REST comments query
+	 * ("rest_comment_query" filter).
 	 *
-	 * @param array    $args     WP_Comment_Query arguments.
-	 * @param string[] $disabled Disabled post type keys.
+	 * WP_Comment_Query has no "post_type__not_in" argument, so the query is
+	 * limited to the post types that are still open instead, through its
+	 * "post_type" argument. A "post_type" already in the query is narrowed,
+	 * never widened. When no post type is left the query matches nothing.
+	 *
+	 * @param array    $args      WP_Comment_Query arguments.
+	 * @param string[] $disabled  Disabled post type keys.
+	 * @param string[] $available Registered post type keys.
 	 * @return array
 	 */
-	public static function exclude_post_types( array $args, array $disabled ) {
+	public static function exclude_post_types( array $args, array $disabled, array $available ) {
 		if ( array() === $disabled ) {
 			return $args;
 		}
-		$existing = array();
-		if ( isset( $args['post_type__not_in'] ) ) {
-			$existing = (array) $args['post_type__not_in'];
+
+		$allowed = array_diff( $available, $disabled );
+		if ( ! empty( $args['post_type'] ) ) {
+			$requested = is_array( $args['post_type'] ) ? $args['post_type'] : explode( ',', (string) $args['post_type'] );
+			if ( ! in_array( 'any', $requested, true ) ) {
+				$allowed = array_intersect( $allowed, $requested );
+			}
 		}
-		$args['post_type__not_in'] = array_values( array_unique( array_merge( $existing, $disabled ) ) );
+		$allowed = array_values( array_unique( $allowed ) );
+
+		if ( array() === $allowed ) {
+			unset( $args['post_type'] );
+			// "comment_ID IN (0)" matches no row.
+			$args['comment__in'] = array( 0 );
+			return $args;
+		}
+
+		$args['post_type'] = $allowed;
 		return $args;
 	}
 }

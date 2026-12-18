@@ -47,18 +47,31 @@ final class RestRulesTest extends TestCase {
 		$this->assertSame( array(), RestRules::filter_endpoints( array() ) );
 	}
 
-	public function test_exclude_post_types_adds_exclusions() {
-		$args = RestRules::exclude_post_types( array( 'number' => 10 ), array( 'page', 'attachment' ) );
-		$this->assertSame( array( 'page', 'attachment' ), $args['post_type__not_in'] );
+	public function test_exclude_post_types_limits_the_query_to_open_post_types() {
+		$args = RestRules::exclude_post_types( array( 'number' => 10 ), array( 'page', 'attachment' ), array( 'post', 'page', 'attachment', 'product' ) );
+		// WP_Comment_Query ignores "post_type__not_in"; only "post_type" filters by post type.
+		$this->assertArrayNotHasKey( 'post_type__not_in', $args );
+		$this->assertSame( array( 'post', 'product' ), $args['post_type'] );
 		$this->assertSame( 10, $args['number'] );
 	}
 
-	public function test_exclude_post_types_keeps_existing_exclusions() {
-		$args = RestRules::exclude_post_types( array( 'post_type__not_in' => 'product' ), array( 'page', 'product' ) );
-		$this->assertSame( array( 'product', 'page' ), $args['post_type__not_in'] );
+	public function test_exclude_post_types_narrows_an_existing_post_type() {
+		$available = array( 'post', 'page', 'product' );
+		$this->assertSame( array( 'product' ), RestRules::exclude_post_types( array( 'post_type' => array( 'page', 'product' ) ), array( 'page' ), $available )['post_type'] );
+		$this->assertSame( array( 'post' ), RestRules::exclude_post_types( array( 'post_type' => 'post,page' ), array( 'page' ), $available )['post_type'] );
+		$this->assertSame( array( 'post', 'product' ), RestRules::exclude_post_types( array( 'post_type' => 'any' ), array( 'page' ), $available )['post_type'] );
+	}
+
+	public function test_exclude_post_types_matches_nothing_when_no_post_type_is_left() {
+		$args = RestRules::exclude_post_types( array( 'post_type' => 'page' ), array( 'page' ), array( 'post', 'page' ) );
+		$this->assertArrayNotHasKey( 'post_type', $args );
+		$this->assertSame( array( 0 ), $args['comment__in'] );
+
+		$args = RestRules::exclude_post_types( array(), array( 'post', 'page' ), array( 'post', 'page' ) );
+		$this->assertSame( array( 0 ), $args['comment__in'] );
 	}
 
 	public function test_exclude_post_types_with_nothing_disabled_changes_nothing() {
-		$this->assertSame( array( 'number' => 5 ), RestRules::exclude_post_types( array( 'number' => 5 ), array() ) );
+		$this->assertSame( array( 'number' => 5 ), RestRules::exclude_post_types( array( 'number' => 5 ), array(), array( 'post' ) ) );
 	}
 }
