@@ -148,6 +148,16 @@ final class Policy {
 	}
 
 	/**
+	 * Whether the site-wide comments feed is kept, but leaves out comments on
+	 * disabled post types.
+	 *
+	 * @return bool
+	 */
+	public function filters_site_feed() {
+		return $this->removes_feeds() && ! $this->is_everywhere();
+	}
+
+	/**
 	 * Whether pingback and comment methods are removed from XML-RPC and the
 	 * X-Pingback header is dropped.
 	 *
