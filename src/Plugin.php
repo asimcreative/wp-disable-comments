@@ -163,6 +163,23 @@ final class Plugin {
 	}
 
 	/**
+	 * Registered post types with comments disabled.
+	 *
+	 * @param Policy   $policy    Policy.
+	 * @param string[] $available Registered post type keys.
+	 * @return string[]
+	 */
+	public static function disabled_post_types( Policy $policy, array $available ) {
+		$disabled = array();
+		foreach ( $available as $post_type ) {
+			if ( self::disabled_for( $policy, $post_type ) ) {
+				$disabled[] = $post_type;
+			}
+		}
+		return $disabled;
+	}
+
+	/**
 	 * Whether comments are disabled for a post.
 	 *
 	 * @param Policy            $policy Policy.

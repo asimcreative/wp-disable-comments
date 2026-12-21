@@ -99,6 +99,17 @@ final class Policy {
 	}
 
 	/**
+	 * Whether lists of comments from the whole site (the Recent Comments
+	 * widget and the Latest Comments block) leave out disabled post types.
+	 * Everywhere mode removes these lists instead.
+	 *
+	 * @return bool
+	 */
+	public function filters_comment_lists() {
+		return $this->hides_existing() && ! $this->is_everywhere();
+	}
+
+	/**
 	 * Whether the /wp/v2/comments REST routes are removed. Only when comments
 	 * are off everywhere; with some post types still open the routes are kept
 	 * and filtered instead.

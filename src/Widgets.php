@@ -46,7 +46,27 @@ final class Widgets {
 			add_filter( 'register_block_type_args', array( $this, 'filter_block_args' ), 10, 2 );
 		}
 
+		if ( $this->policy->filters_comment_lists() ) {
+			add_filter( 'widget_comments_args', array( $this, 'filter_list_args' ), 20 );
+		}
+
 		add_filter( 'render_block', array( $this, 'filter_render' ), 10, 3 );
+	}
+
+	/**
+	 * Leave comments on disabled post types out of the Recent Comments widget
+	 * and the Latest Comments block. Both build their query with this filter.
+	 *
+	 * @param array $args WP_Comment_Query arguments.
+	 * @return array
+	 */
+	public function filter_list_args( $args ) {
+		$available = array_values( get_post_types() );
+		return RestRules::exclude_post_types(
+			is_array( $args ) ? $args : array(),
+			Plugin::disabled_post_types( $this->policy, $available ),
+			$available
+		);
 	}
 
 	/**
