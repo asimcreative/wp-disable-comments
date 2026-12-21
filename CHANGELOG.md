@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ### Fixed
 
 - With comments disabled for some post types only, `GET /wp/v2/comments` still listed comments on those post types. The REST query was given a `post_type__not_in` argument, which `WP_Comment_Query` does not support and silently ignores. The query is now limited to the post types that are still open through its `post_type` argument, and matches nothing when none is left.
+- With comments disabled for some post types only and "Hide existing comments" on, the Recent Comments widget and the Latest Comments block still listed the hidden comments of those post types, with the name of the author and the post. Both now leave them out.
 
 ## 1.0.1 - 2026-12-16
 

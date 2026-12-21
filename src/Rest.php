@@ -61,13 +61,11 @@ final class Rest {
 	 */
 	public function filter_query( $args ) {
 		$available = array_values( get_post_types() );
-		$disabled  = array();
-		foreach ( $available as $post_type ) {
-			if ( Plugin::disabled_for( $this->policy, $post_type ) ) {
-				$disabled[] = $post_type;
-			}
-		}
-		return RestRules::exclude_post_types( is_array( $args ) ? $args : array(), $disabled, $available );
+		return RestRules::exclude_post_types(
+			is_array( $args ) ? $args : array(),
+			Plugin::disabled_post_types( $this->policy, $available ),
+			$available
+		);
 	}
 
 	/**
