@@ -112,7 +112,22 @@ final class PolicyTest extends TestCase {
 		$this->assertTrue( $policy->filters_rest_queries() );
 		$this->assertTrue( $policy->removes_feeds() );
 		$this->assertFalse( $policy->removes_site_feed() );
+		$this->assertTrue( $policy->filters_site_feed() );
 		$this->assertFalse( $policy->removes_xmlrpc() );
+	}
+
+	public function test_site_feed_is_not_filtered_when_it_is_removed_or_feeds_are_kept() {
+		$this->assertFalse( $this->policy( array( 'mode' => 'off' ) )->filters_site_feed() );
+		$this->assertFalse( $this->policy( array( 'mode' => 'everywhere' ) )->filters_site_feed() );
+		$this->assertFalse(
+			$this->policy(
+				array(
+					'mode'         => 'post_types',
+					'post_types'   => array( 'page' ),
+					'remove_feeds' => false,
+				)
+			)->filters_site_feed()
+		);
 	}
 
 	public function test_post_types_mode_without_types_is_inactive() {

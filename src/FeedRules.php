@@ -36,4 +36,19 @@ final class FeedRules {
 		}
 		return $site_removed ? $home : null;
 	}
+
+	/**
+	 * SQL condition that keeps comments on disabled post types out of the
+	 * site-wide comments feed, with a %s placeholder for every post type.
+	 *
+	 * @param string   $posts_table Name of the posts table.
+	 * @param string[] $disabled    Disabled post types.
+	 * @return string Empty when nothing is disabled.
+	 */
+	public static function exclude_clause( $posts_table, array $disabled ) {
+		if ( array() === $disabled ) {
+			return '';
+		}
+		return ' AND ' . $posts_table . '.post_type NOT IN (' . implode( ', ', array_fill( 0, count( $disabled ), '%s' ) ) . ')';
+	}
 }

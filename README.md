@@ -70,7 +70,7 @@ Network settings use the same keys in the `wpdc_network_settings` site option, p
 | Comments menu, Discussion screen, admin bar, dashboard items | removed | kept |
 | Recent Comments widget, Latest Comments block | removed | kept, without comments on chosen types (with "Hide existing") |
 | `/wp/v2/comments` | routes removed | chosen types filtered out, inserts refused |
-| Comment feeds | all redirected | chosen types redirected |
+| Comment feeds | all redirected | chosen types redirected and left out of the site-wide feed |
 | XML-RPC pingback methods, `X-Pingback` | removed | kept (closed posts refuse pings anyway) |
 
 ## Bulk delete

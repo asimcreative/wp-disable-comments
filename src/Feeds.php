@@ -43,6 +43,9 @@ final class Feeds {
 		if ( $this->policy->removes_site_feed() ) {
 			add_filter( 'feed_links_show_comments_feed', '__return_false' );
 		}
+		if ( $this->policy->filters_site_feed() ) {
+			add_filter( 'comment_feed_where', array( $this, 'filter_feed_where' ), 10, 2 );
+		}
 		add_filter( 'feed_links_extra_show_post_comments_feed', array( $this, 'show_post_feed_link' ) );
 		add_action( 'template_redirect', array( $this, 'redirect_feed' ), 1 );
 	}
@@ -55,6 +58,33 @@ final class Feeds {
 	 */
 	public function show_post_feed_link( $show ) {
 		return $show && ! Plugin::disabled_for_post( $this->policy, get_queried_object_id() );
+	}
+
+	/**
+	 * Leave comments on disabled post types out of the site-wide comments feed.
+	 *
+	 * The comment query of a single post's feed does not join the posts table
+	 * and is handled by redirect_feed().
+	 *
+	 * @param string    $where WHERE clause of the comments query.
+	 * @param \WP_Query $query Query the feed belongs to.
+	 * @return string
+	 */
+	public function filter_feed_where( $where, $query ) {
+		global $wpdb;
+
+		if ( $query->is_singular ) {
+			return $where;
+		}
+
+		$disabled = Plugin::disabled_post_types( $this->policy, array_values( get_post_types() ) );
+		$clause   = FeedRules::exclude_clause( $wpdb->posts, $disabled );
+		if ( '' === $clause ) {
+			return $where;
+		}
+
+		// The clause holds only the table name and one placeholder per post type.
+		return $where . $wpdb->prepare( $clause, $disabled ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	/**
