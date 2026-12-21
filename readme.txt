@@ -4,7 +4,7 @@ Tags: disable comments, comments, spam, pingbacks, multisite
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,11 @@ No. No tracking, no telemetry, no external assets.
 
 == Changelog ==
 
+= 1.0.2 =
+* Fixed: with comments disabled for some post types only, `/wp/v2/comments` no longer lists comments on those post types.
+* Fixed: the Recent Comments widget and the Latest Comments block no longer list hidden comments of those post types.
+* Fixed: the site-wide comments feed no longer contains comments on those post types.
+
 = 1.0.1 =
 * Fixed: "All comments" in the bulk delete tool no longer deletes WooCommerce order notes, webhook delivery logs, Action Scheduler logs or other records that are not comments. The numbers shown now match the rows deleted.
 * Changed: comment counts are recounted after a bulk delete instead of being set to 0.
@@ -87,6 +92,9 @@ No. No tracking, no telemetry, no external assets.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Fixes comments on disabled post types still showing in the REST API, the comment widget and block, and the site-wide feed.
 
 = 1.0.1 =
 Fixes the bulk delete tool deleting WooCommerce order notes with "All comments". Update before using the tool.
