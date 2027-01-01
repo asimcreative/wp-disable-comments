@@ -37,6 +37,18 @@ final class RestRules {
 	}
 
 	/**
+	 * Comment ID of a single comment route such as "/wp/v2/comments/12".
+	 *
+	 * @param string $route Request route.
+	 * @return int 0 for any other route.
+	 */
+	public static function comment_id_from_route( $route ) {
+		// Case-insensitive, as WordPress matches routes that way.
+		$pattern = '#^' . self::COMMENTS_ROUTE . '/(\d+)/?$#i';
+		return is_string( $route ) && preg_match( $pattern, $route, $match ) ? (int) $match[1] : 0;
+	}
+
+	/**
 	 * Remove the comments routes from the "rest_endpoints" list.
 	 *
 	 * @param mixed $endpoints Route => handlers map.

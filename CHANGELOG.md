@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- With comments disabled for some post types only and "Remove REST endpoints" on, a comment on a disabled post type could still be read by its ID through `GET /wp/v2/comments/{id}`, although the comments list left it out. It now answers 404.
+
 ## 1.0.2 - 2026-12-21
 
 ### Fixed

@@ -46,6 +46,7 @@ final class Rest {
 
 		if ( $this->policy->filters_rest_queries() ) {
 			add_filter( 'rest_comment_query', array( $this, 'filter_query' ) );
+			add_filter( 'rest_request_before_callbacks', array( $this, 'hide_single' ), 10, 3 );
 		}
 
 		// Belt and braces: closed posts already refuse new comments, but a
@@ -65,6 +66,31 @@ final class Rest {
 			is_array( $args ) ? $args : array(),
 			Plugin::disabled_post_types( $this->policy, $available ),
 			$available
+		);
+	}
+
+	/**
+	 * Hide one comment on a disabled post type from GET /wp/v2/comments/{id},
+	 * which does not run the comments query. Editing and deleting still work.
+	 *
+	 * @param mixed            $response Response so far, normally null.
+	 * @param array            $handler  Matched route handler.
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed
+	 */
+	public function hide_single( $response, $handler, $request ) {
+		if ( ! in_array( $request->get_method(), array( 'GET', 'HEAD' ), true ) ) {
+			return $response;
+		}
+		$comment_id = RestRules::comment_id_from_route( $request->get_route() );
+		$comment    = $comment_id ? get_comment( $comment_id ) : null;
+		if ( ! $comment || ! Plugin::disabled_for_post( $this->policy, (int) $comment->comment_post_ID ) ) {
+			return $response;
+		}
+		return new \WP_Error(
+			'rest_comment_invalid_id',
+			__( 'Invalid comment ID.', 'wp-disable-comments' ),
+			array( 'status' => 404 )
 		);
 	}
 
